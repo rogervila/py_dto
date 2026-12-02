@@ -1,7 +1,13 @@
 #!/usr/bin/env python
 
+# PEP 810 (Python 3.15+): imports of the modules listed here are deferred
+# until first use, so importing py_dto stays cheap. Older Python versions
+# ignore this variable and import the modules eagerly as usual.
+# Must be defined before the import statements it applies to.
+__lazy_modules__ = ['typing', 'runtype']
+
 from abc import ABC
-from typing import Any, Optional, get_type_hints
+from typing import Any, get_type_hints
 from runtype import isa
 
 
@@ -31,7 +37,7 @@ class DTO(ABC):
             if hint not in data.keys():
                 raise KeyError(hint)
 
-    def _assert(self, value: Any, expected_type: Any, exception_arguments: Optional[Any] = None) -> None:
+    def _assert(self, value: Any, expected_type: Any, exception_arguments: Any = None) -> None:
         if not isa(value, expected_type):
             raise TypeError(
                 value if expected_type is None else exception_arguments

@@ -1,4 +1,3 @@
-import sys
 import unittest
 from typing import Any, Optional
 from py_dto import DTO
@@ -72,23 +71,18 @@ class test_py_dto(unittest.TestCase):
         with self.assertRaises(TypeError):
             TestDTO({'test_str_or_none': 42})
 
-    @unittest.skipIf(sys.version_info < (3, 10), 'PEP 604 union syntax requires Python 3.10 or newer')
     def test_union_operator_types(self):
         class TestDTO(DTO):
-            pass
-
-        TestDTO.__annotations__ = {
-            'test_str_or_none': str | None,
-            'test_nested': list[dict[str, int | None]],
-        }
+            test_str_or_none: str | None
+            test_nested: list[dict[str, int | None]]
 
         o = TestDTO({
             'test_str_or_none': None,
             'test_nested': [{'a': 42, 'b': None}],
         })
 
-        self.assertEqual(getattr(o, 'test_str_or_none'), None)
-        self.assertEqual(getattr(o, 'test_nested'), [{'a': 42, 'b': None}])
+        self.assertEqual(o.test_str_or_none, None)
+        self.assertEqual(o.test_nested, [{'a': 42, 'b': None}])
 
         with self.assertRaises(TypeError):
             TestDTO({
@@ -101,6 +95,21 @@ class test_py_dto(unittest.TestCase):
                 'test_str_or_none': 'test',
                 'test_nested': [{'a': 'fail'}],
             })
+
+    def test_union_operator_with_dto_type(self):
+        class TestProfile(DTO):
+            avatar: str
+
+        class TestDTO(DTO):
+            profile: TestProfile | None
+
+        profile = TestProfile({'avatar': 'https://example.com/avatar.png'})
+
+        self.assertIs(TestDTO({'profile': profile}).profile, profile)
+        self.assertIsNone(TestDTO({'profile': None}).profile)
+
+        with self.assertRaises(TypeError):
+            TestDTO({'profile': {'avatar': 'https://example.com/avatar.png'}})
 
     def test_does_not_allow_nones(self):
         class TestDTO(DTO):

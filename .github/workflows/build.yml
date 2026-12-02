@@ -11,7 +11,7 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
 
     steps:
       - uses: actions/checkout@v7
@@ -28,3 +28,6 @@ jobs:
           coverage run -m unittest discover
           coverage xml -i
           sed -i 's@'$GITHUB_WORKSPACE'@/github/workspace/@g' coverage.xml
+      - name: Run tests with all imports lazy (PEP 810)
+        if: matrix.python-version == '3.15'
+        run: python -X lazy_imports=all -m unittest discover

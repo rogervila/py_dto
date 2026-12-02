@@ -14,7 +14,13 @@ Data Transfer Objects (DTO) with Python.
 pip install py_dto
 ```
 
-Requires Python 3.9 or newer. Tested on Python 3.9 through 3.14.
+Requires Python 3.10 or newer. Tested on Python 3.10 through 3.15.
+
+### Lazy imports
+
+On Python 3.15 and newer, `py_dto` uses [PEP 810](https://peps.python.org/pep-0810/) lazy imports: `import py_dto` does not load `runtype` or `typing` until the first DTO is created, which keeps import time low. Older Python versions import them eagerly, as before.
+
+As a consequence, on Python 3.15+ a missing or broken `runtype` installation raises an `ImportError` when the first DTO is instantiated instead of on `import py_dto`.
 
 ## Usage
 
@@ -113,6 +119,15 @@ try:
     })
 except:
     print('123 does not have a "str" nor a "None" type')
+```
+
+The `str | None` union syntax works the same way as `Optional[str]`:
+
+```py
+from py_dto import DTO
+
+class User(DTO):
+    name: str | None
 ```
 
 ## License
